@@ -18,6 +18,7 @@ from src.exceptions import (
 from src.schemas.clients import ClientsRequest
 from src.services.clients import ClientsService
 from src.services.memberships import MembershipsService
+from src.services.visits import VisitsService
 from src.utils.dependencies import DBDep
 
 router = APIRouter(prefix="/clients", tags=["Управление клиентами"])
@@ -44,7 +45,7 @@ def create_client(
     return {"status": "added", "data": result}
 
 
-@router.get("/{id}", summary="Получить клиента и его последний абонемент")
+@router.get("/{id}", summary="Получить клиента и его активный абонемент")
 def get_client(db: DBDep, id: int):
     try:
         return ClientsService(db).get_client_with_membership(id=id)
@@ -65,9 +66,9 @@ def get_client_by_phone(
 
 
 @router.post("/{id}/memberships", summary="Продать абонемент", status_code=201)
-def sell_membership(db: DBDep, id: int, tariff_id: Annotated[int, Body()]):
+def sell_membership(db: DBDep, id: int, plan_id: Annotated[int, Body(embed=True)]):
     try:
-        MembershipsService(db).sell_membership(id, tariff_id)
+        MembershipsService(db).sell_membership(id, plan_id)
     except ClientNotFoundError:
         raise ClientNotFoundHTTPError
     
@@ -80,7 +81,7 @@ def sell_membership(db: DBDep, id: int, tariff_id: Annotated[int, Body()]):
     return {"message": "Абонемент продан"}
 
 
-@router.post("/{id}/visits", summary="Отметить посещение")
+@router.post("/{id}/visits", summary='Отметить посещение', status_code=201)
 def mark_visit(db: DBDep, id: int):
     try:
         remaining_lessons = MembershipsService(db).mark_visit(id)
@@ -91,3 +92,7 @@ def mark_visit(db: DBDep, id: int):
         raise MembershipIsNotActiveHTTPError
 
     return {"remaining_lessons": remaining_lessons}
+
+@router.get('/{id}/visits', summary='Получить посещения клиента')
+def get_visits(db: DBDep, id: int):
+    return VisitsService(db).get_visits(id)

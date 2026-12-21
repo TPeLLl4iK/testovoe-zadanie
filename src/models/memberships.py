@@ -13,7 +13,7 @@ class MembershipsORM(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id"))
-    tariff_id: Mapped[int] = mapped_column(ForeignKey("tarrifs.id"))
+    plan_id: Mapped[int] = mapped_column(ForeignKey("tarrifs.id"))
     remaining_lessons: Mapped[int | None]
     membership_start: Mapped[date]
     membership_end: Mapped[date]

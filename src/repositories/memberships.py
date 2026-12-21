@@ -4,12 +4,12 @@ from sqlalchemy import or_, select, update
 
 from src.models.memberships import MembershipsORM
 from src.repositories.base import BaseRepository
-from src.schemas.memberships import MembershipRead
+from src.schemas.memberships import MembershipsRead
 
 
 class MembershipsRepository(BaseRepository):
     model = MembershipsORM
-    schema = MembershipRead
+    schema = MembershipsRead
 
     def get_latest(self, client_id: int):
         query = (
@@ -39,3 +39,18 @@ class MembershipsRepository(BaseRepository):
             .returning(self.model.remaining_lessons)
         )
         return self.session.execute(query).scalar_one_or_none()
+
+    def deactivate_membership(self, membership_id: int):
+        query = (
+            update(self.model)
+            .where(
+                self.model.id == membership_id,
+            )
+            .values(
+                is_membership_active=False
+            )
+        )
+
+        self.session.execute(query)
+
+        

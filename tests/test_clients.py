@@ -11,8 +11,8 @@ def client_id(test_api):
     return response.json()["data"]["id"]
 
 
-def buy_membership(test_api, client_id, tariff_id, *, expected_status=201):
-    response = test_api.post(f"/clients/{client_id}/memberships", json=tariff_id)
+def buy_membership(test_api, client_id, plan_id, *, expected_status=201):
+    response = test_api.post(f"/clients/{client_id}/memberships", json={"plan_id": plan_id})
     assert response.status_code == expected_status, response.text
 
 
@@ -22,7 +22,7 @@ def get_membership(test_api, client_id):
     return response.json()["membership"]
 
 
-def mark_visit(test_api, client_id, *, expected_status=200):
+def mark_visit(test_api, client_id, *, expected_status=201):
     response = test_api.post(f"/clients/{client_id}/visits")
     assert response.status_code == expected_status, response.text
     return response.json()
@@ -34,16 +34,16 @@ def test_duplicate_phone(test_api, client_id):
 
 
 def test_visit_decreases_balance(test_api, client_id):
-    buy_membership(test_api, client_id, tariff_id=1)
+    buy_membership(test_api, client_id, plan_id=1)
     assert get_membership(test_api, client_id)["remaining_lessons"] == 1
 
     assert mark_visit(test_api, client_id)["remaining_lessons"] == 0
     mark_visit(test_api, client_id, expected_status=400)
-    assert get_membership(test_api, client_id)["remaining_lessons"] == 0
+    assert get_membership(test_api, client_id) is None
 
 
 def test_unlimited_visits(test_api, client_id):
-    buy_membership(test_api, client_id, tariff_id=3)
+    buy_membership(test_api, client_id, plan_id=3)
     assert get_membership(test_api, client_id)["remaining_lessons"] is None
 
     for _ in range(3):
@@ -55,10 +55,10 @@ def test_unlimited_visits(test_api, client_id):
 
 
 def test_second_active_membership(test_api, client_id):
-    buy_membership(test_api, client_id, tariff_id=2)
+    buy_membership(test_api, client_id, plan_id=2)
     first = get_membership(test_api, client_id)
     assert first["is_membership_active"] is True
 
-    buy_membership(test_api, client_id, tariff_id=3, expected_status=409)
+    buy_membership(test_api, client_id, plan_id=3, expected_status=409)
     assert get_membership(test_api, client_id) == first
 

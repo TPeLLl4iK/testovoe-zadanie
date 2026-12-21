@@ -16,7 +16,7 @@ class TariffNotFoundError(MainUnknownError):
     detail = 'Тариф не найден'
 
 class MembershipIsNotActiveError(MainUnknownError):
-    detail = 'Абонемент не активен'
+    detail = 'Нет активного абонемента'
 
 class ClientAlreadyExistError(MainUnknownError):
     detail = 'Клиент с таким телефоном уже существует'
@@ -48,5 +48,5 @@ class ClientAlreadyExistHTTPError(MainUnknownHTTPError):
     status_code = 409
 
 class MembershipIsNotActiveHTTPError(MainUnknownHTTPError):
-    detail = 'Абонемент не активен'
+    detail = 'Нет активного абонемента'
     status_code = 400
